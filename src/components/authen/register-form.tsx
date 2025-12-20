@@ -77,84 +77,95 @@ export const RegisterForm = ({ user, setUser, pwd, setPwd, message, setMessage, 
     }
 
     return (
-        <div className="flex flex-col justify-center lg:flex-row w-full min-h-screen items-center">
-            <div 
-            >
-                <div>
-                    <h2>Create Account</h2>
-                    <p>
-                        <span>Fill in the details below to sign up.</span>
+        <div className="flex flex-col justify-center lg:flex-row w-full min-h-screen items-center bg-gradient-to-br ">
+            <div className="bg-white p-8 md:p-10 lg:p-12 w-full max-w-md lg:max-w-none lg:w-[32vw] rounded-2xl shadow-[0_2px_4px_rgba(0,0,0,0.1),0_8px_16px_rgba(0,0,0,0.1)] border border-gray-100 z-10 flex flex-col">
+                {/* Facebook-style header */}
+                <div className="text-center mb-6">
+                    <h2 className="text-3xl font-bold text-gray-800 mb-2">Create Account</h2>
+                    <p className="text-gray-600 text-base">
+                        It's quick and easy.
                     </p>
+                </div>
 
-                    <div className="flex flex-col items-center justify-center">
-                        <InputForm
-                            name="username"
-                            icon={<FaRegUser size={22} />}
-                            placeholder="Username"
-                            className={'placeholder-gray-400'}
-                            value={user}
-                            onChange={(e) => setUser(e.target.value)}
-                        />
-                        <InputForm
-                            name="email"
-                            icon={ <MdOutlineMail size={22} />}
-                            placeholder="Email"
-                            className={'placeholder-gray-400'}
-                            value={mail}
-                            onChange={(e) => setMail(e.target.value)}
-                        />
-                        <InputForm
-                            name="password"
-                            icon={<MdLockOutline size={22} />}
-                            type="password"
-                            placeholder="Password"
-                            className={'placeholder-gray-400'}
-                            value={pwd}
-                            onChange={(e) => setPwd(e.target.value)}
-                        />
-                        <InputForm
-                            name="re-password"
-                            icon={<MdOutlineLockReset size={22} />}
-                            type='password'
-                            placeholder="Confirm password"
-                            className={'placeholder-gray-400'}
-                            value={repwd}
-                            onChange={(e) => setRepwd(e.target.value)}
-                        />
-                    </div>
+                <div className="space-y-3">
+                    <InputForm
+                        name="username"
+                        icon={<FaRegUser size={20} />}
+                        placeholder="Username"
+                        className={'placeholder-gray-500 border-gray-300 focus:border-[#1877F2] focus:ring-[#1877F2]'}
+                        value={user}
+                        onChange={(e) => setUser(e.target.value)}
+                    />
+                    <InputForm
+                        name="email"
+                        icon={ <MdOutlineMail size={20} />}
+                        placeholder="Email address"
+                        className={'placeholder-gray-500 border-gray-300 focus:border-[#1877F2] focus:ring-[#1877F2]'}
+                        value={mail}
+                        onChange={(e) => setMail(e.target.value)}
+                    />
+                    <InputForm
+                        name="password"
+                        icon={<MdLockOutline size={20} />}
+                        type="password"
+                        placeholder="New password"
+                        className={'placeholder-gray-500 border-gray-300 focus:border-[#1877F2] focus:ring-[#1877F2]'}
+                        value={pwd}
+                        onChange={(e) => setPwd(e.target.value)}
+                    />
+                    <InputForm
+                        name="re-password"
+                        icon={<MdOutlineLockReset size={20} />}
+                        type='password'
+                        placeholder="Confirm password"
+                        className={'placeholder-gray-500 border-gray-300 focus:border-[#1877F2] focus:ring-[#1877F2]'}
+                        value={repwd}
+                        onChange={(e) => setRepwd(e.target.value)}
+                    />
+                </div>
 
-                    <button
-                        className={cn("w-full",
-                            {"opacity-50 cursor-not-allowed": isLoading}
-                        )}
-                        onClick={handleRegister}
-                        disabled={isLoading}
-                    >
-                        {isLoading ? "Signning up..." : "Sign up"}
-                    </button>
-
-                    {message && (
-                        <p className={
-                            `text-center mt-3 text-sm ${
-                                (message.startsWith("Registration"))
-                                    ? 'text-green-600'
-                                    : 'text-red-500'
-                            }`
-                        }>
-                            {message}
-                        </p>
+                {/* Facebook-style blue button */}
+                <button
+                    className={cn(
+                        "w-full mt-6 py-3 px-4 rounded-lg font-semibold text-lg text-white transition-all duration-200",
+                        "bg-[#1877F2] hover:bg-[#166FE5] active:bg-[#1463CC]",
+                        "shadow-md hover:shadow-lg",
+                        {"opacity-60 cursor-not-allowed hover:bg-[#1877F2]": isLoading}
                     )}
-                <p className="text-gray-500 text-center mt-4 test-sm font-semibold">
+                    onClick={handleRegister}
+                    disabled={isLoading}
+                >
+                    {isLoading ? "Signing up..." : "Sign Up"}
+                </button>
+
+                {message && (
+                    <p className={
+                        `text-center mt-4 text-sm font-medium px-3 py-2 rounded ${
+                            (message.startsWith("Registration"))
+                                ? 'text-green-700 bg-green-50'
+                                : 'text-red-600 bg-red-50'
+                        }`
+                    }>
+                        {message}
+                    </p>
+                )}
+
+                {/* Divider */}
+                <div className="relative my-6">
+                    <div className="absolute inset-0 flex items-center">
+                        <div className="w-full border-t border-gray-300"></div>
+                    </div>
+                </div>
+
+                <p className="text-gray-700 text-center text-sm">
                     Already have an account?{' '}
                     <span
-                        className="font-semibold cursor-pointer hover:text-black"
+                        className="font-semibold text-[#1877F2] cursor-pointer hover:underline"
                         onClick={navigateToLogin}
                     >
-                        Back to sign in!
+                        Log In
                     </span>
                 </p>
-
-                </div>
             </div>
         </div>
     );

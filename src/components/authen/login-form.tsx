@@ -1,13 +1,12 @@
 import { FaRegUser } from "react-icons/fa";
 import { InputForm } from "../elements/input-form";
 import { MdLockOutline } from "react-icons/md";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { cn } from "../../libs/utils";
 import { setLoading } from "../../stores/auth-store";
 import { login } from "../../services/authen";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { env } from "../../libs";
 
 interface LoginFormProps {
     user: string;
@@ -87,78 +86,92 @@ export const LoginForm = ({
     }
 
     return (
-        <div className="flex flex-col items-center justify-center">
-            <div>
-                <h1>WATER SOLUTION</h1>
-            </div>
+        <div className="flex flex-col justify-center lg:flex-row w-full min-h-screen items-center bg-gradient-to-br">
+            <div className="bg-white p-8 md:p-10 lg:p-12 w-full max-w-md lg:max-w-none lg:w-[32vw] rounded-2xl shadow-[0_2px_4px_rgba(0,0,0,0.1),0_8px_16px_rgba(0,0,0,0.1)] border border-gray-100 z-10 flex flex-col">
+                {/* Brand header */}
+                <div className="text-center mb-4">
+                    <h1 className="text-4xl font-bold text-[#1877F2] mb-2">WATER SOLUTION</h1>
+                </div>
 
-            <div>
-                <div>
-                    <h2>Welcome back</h2>
-                    
-                    <p>
-                        <span>Log in with your account</span>
+                {/* Facebook-style header */}
+                <div className="text-center mb-6">
+                    <h2 className="text-3xl font-bold text-gray-800 mb-2">Welcome back</h2>
+                    <p className="text-gray-600 text-base">
+                        Log in to your account
                     </p>
+                </div>
 
-                    <div className="flex flex-col items-center justify-center">
-                        <InputForm
-                            name="username"
-                            icon={<FaRegUser size={22} />}
-                            placeholder="Username"
-                            className="placeholder-gray-400"
-                            value={user}
-                            onChange={(e) => setUser(e.target.value)}
-                        />
-                        <InputForm
-                            name="password"
-                            icon={<MdLockOutline size={22} />}
-                            type="password"
-                            placeholder="Password"
-                            className="placeholder-gray-400"
-                            value={pwd}
-                            onChange={(e) => setPwd(e.target.value)}
-                        />
-                    </div>
+                <div className="space-y-3">
+                    <InputForm
+                        name="username"
+                        icon={<FaRegUser size={20} />}
+                        placeholder="Username"
+                        className="placeholder-gray-500 border-gray-300 focus:border-[#1877F2] focus:ring-[#1877F2]"
+                        value={user}
+                        onChange={(e) => setUser(e.target.value)}
+                    />
+                    <InputForm
+                        name="password"
+                        icon={<MdLockOutline size={20} />}
+                        type="password"
+                        placeholder="Password"
+                        className="placeholder-gray-500 border-gray-300 focus:border-[#1877F2] focus:ring-[#1877F2]"
+                        value={pwd}
+                        onChange={(e) => setPwd(e.target.value)}
+                    />
+                </div>
 
-                    <button
-                        className={cn("w-full",
-                            {"opacity-50 cursor-not-allowed": isLoading}
-                        )}
-                        onClick={handleLogin}
-                        disabled={isLoading}
-                    >
-                        {isLoading ? "Signing in..." : "Sign in"}
-                    </button>
+                {/* Facebook-style blue button */}
+                <button
+                    className={cn(
+                        "w-full mt-6 py-3 px-4 rounded-lg font-semibold text-lg text-white transition-all duration-200",
+                        "bg-[#1877F2] hover:bg-[#166FE5] active:bg-[#1463CC]",
+                        "shadow-md hover:shadow-lg",
+                        {"opacity-60 cursor-not-allowed hover:bg-[#1877F2]": isLoading}
+                    )}
+                    onClick={handleLogin}
+                    disabled={isLoading}
+                >
+                    {isLoading ? "Signing in..." : "Log In"}
+                </button>
 
+                <div className="text-center mt-4">
                     <span
                         onClick={navigateToForgot}
-                        className="cursor-pointer font-semibold hover:text-yellow-600 text-yellow-500 text-center mt-4 text-sm font-semibold"
+                        className="cursor-pointer font-medium text-[#1877F2] hover:underline text-sm"
                     >
                         Forgot password?
                     </span>
-
-                    {message && (
-                        <p
-                            className={`text-center mt-3 test-sm ${
-                                message.startsWith("Login Successful!")
-                                ? "text-green-600"
-                                : "text-red-500"
-                            }`}
-                        >
-                            {message}
-                        </p>
-                    )}
-
-                    <p className="text-gray-500 text-center mt-4 text-sm font-semibold">
-                        Don't have an account?{" "}
-                        <span
-                            className="font-semibold cursor-pointer hover:text-black"
-                            onClick={navigateToRegister}
-                        >
-                            Sign up here!
-                        </span>
-                    </p>
                 </div>
+
+                {message && (
+                    <p className={
+                        `text-center mt-4 text-sm font-medium px-3 py-2 rounded ${
+                            message.startsWith("Login Successful!")
+                                ? 'text-green-700 bg-green-50'
+                                : 'text-red-600 bg-red-50'
+                        }`
+                    }>
+                        {message}
+                    </p>
+                )}
+
+                {/* Divider */}
+                <div className="relative my-6">
+                    <div className="absolute inset-0 flex items-center">
+                        <div className="w-full border-t border-gray-300"></div>
+                    </div>
+                </div>
+
+                <p className="text-gray-700 text-center text-sm">
+                    Don't have an account?{" "}
+                    <span
+                        className="font-semibold text-[#1877F2] cursor-pointer hover:underline"
+                        onClick={navigateToRegister}
+                    >
+                        Sign Up
+                    </span>
+                </p>
             </div>
         </div>
     )

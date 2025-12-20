@@ -24,7 +24,7 @@ export const login = async (username: string, password: string) => {
 
 export const logout = async () => {
     try {
-        await axios.get(`${env.be.url}/api/v1/auth/logout`, {
+        await axios.post(`${env.be.url}/api/v1/auth/logout`, {}, {
             withCredentials: true,
         });
     } catch (error) {

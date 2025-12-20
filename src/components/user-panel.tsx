@@ -12,17 +12,16 @@ export const UserPanel = () => {
     const [isLogout, setIsLogout] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState("");
-    const [successMessage, setSuccessMessage] = useState("");
-     
+
     const handleLogout = async () => {
         setIsSaving(true);
-        
+
         try {
             await logout();
             setIsLogout(true);
-            await new Promise((resolve) => setTimeout(resolve, 5000));
+            await new Promise((resolve) => setTimeout(resolve, 1000));
             clearAuth();
-            navigate("/login", { replace: true});
+            navigate("/login", { replace: true });
         } catch (error) {
             if (axios.isAxiosError(error)) {
                 const status = error.response?.status;
@@ -35,7 +34,7 @@ export const UserPanel = () => {
                 } else {
                     setIsSaving(false);
                     setIsLogout(true);
-                    await new Promise((resolve) => setTimeout(resolve, 5000));
+                    await new Promise((resolve) => setTimeout(resolve, 1000));
                     clearAuth();
                     navigate("/login", { replace: true });
                     return;
@@ -56,16 +55,20 @@ export const UserPanel = () => {
                 onClick={handleLogout}
                 className="w-full px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-600
                             flex items-center gap-2 cursor-pointer"
-                role="menuitem" 
+                role="menuitem"
             >
                 <IoIosLogOut className="h-4 w-4" /> Logout
             </div>
 
+            <div className="absolute ml-10 mt-2">
+                {error && <p className="text-sm text-red-500">{error}</p>}
+            </div>
+
             {isLogout && (
                 <div className="px-4 pt-3 pb-2 text-center text-sm text-green-600 border-t border-gray-100">
-                <FaRegCheckCircle className="w-5 h-5 mx-auto mb-1 text-green-500" />
-                <p>Logout successfully!</p>
-              </div>
+                    <FaRegCheckCircle className="w-5 h-5 mx-auto mb-1 text-green-500" />
+                    <p>Logout successfully!</p>
+                </div>
             )}
         </div>
     )
