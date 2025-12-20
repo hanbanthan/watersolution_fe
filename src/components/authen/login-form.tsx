@@ -81,6 +81,11 @@ export const LoginForm = ({
         setPwd("");
     }
 
+    const navigateToForgot = async () => {
+        setState("forgot");
+        setMessage("");
+    }
+
     return (
         <div className="flex flex-col items-center justify-center">
             <div>
@@ -124,6 +129,13 @@ export const LoginForm = ({
                     >
                         {isLoading ? "Signing in..." : "Sign in"}
                     </button>
+
+                    <span
+                        onClick={navigateToForgot}
+                        className="cursor-pointer font-semibold hover:text-yellow-600 text-yellow-500 text-center mt-4 text-sm font-semibold"
+                    >
+                        Forgot password?
+                    </span>
 
                     {message && (
                         <p

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { LoginForm } from "../components/authen/login-form";
 import { RegisterForm } from "../components/authen/register-form";
-import { ForgotPasswordForm } from "../components/authen/forgot-password";
+import { ForgotPasswordForm } from "../components/authen/forgot-password-form";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../stores/auth-store";
 
@@ -27,7 +27,7 @@ export const Login = () => {
             case 'register':
                 return <RegisterForm user={user} setUser={setUser} pwd={pwd} setPwd={setPwd} message={message} setMessage={setMessage} setState={setState} />
             case 'forgot':
-                return <ForgotPasswordForm />
+                return <ForgotPasswordForm  message={message} setMessage={setMessage} setState={setState} />
             default:
                 return null;
         }
@@ -38,6 +38,11 @@ export const Login = () => {
                 {renderForm()}
             </main>
 
+            <footer className="absolute bottom-5 left-1/2 transform -translate-x-1/2 text-center text-xs text-gray-500 z-10">
+                <p className="text-gray-500 text-center text-sm">
+                    &copy; {new Date().getFullYear()} Giap Nguyen. All rights reserved.
+                </p>
+            </footer>
         </div>
     );
 }

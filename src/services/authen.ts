@@ -60,3 +60,26 @@ export const refreshToken = async () => {
     }
 }
 
+export const forgotPassword = async (email: string) => {
+    try {
+        const payload: { email: string } = { email };
+        await axios.post(`${env.be.url}/api/v1/auth/forgot-password`, payload, {
+            headers: { "Content-Type": "application/json" },
+        });
+    } catch (error) {
+        throw error;
+    }
+}
+
+
+export const resetPassword = async (password: string, token: string) => {
+    try {
+        const payload: { password: string, token: string } = { password, token };
+        await axios.post(`${env.be.url}/api/v1/auth/reset-password`, payload, {
+            headers: { "Content-Type": "application/json" },
+        });
+    } catch (error) {
+        throw error;
+    }
+}
+

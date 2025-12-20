@@ -1,40 +1,30 @@
 import L, { type LatLngExpression } from "leaflet";
-import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, TileLayer, useMapEvents, ZoomControl } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import type { Node } from "../types/node";
+import type { Edge } from "../types/edge";
+import { createNode, deleteNode, updateNode } from "../services/node";
+import { NodeType } from "../enums/node-type";
+import { EdgeType } from "../enums/edge-type";
+import { createEdge, deleteEdge } from "../services/edge";
+import { MarkerList } from "./marker-list";
+import { IoIosSpeedometer } from "react-icons/io";
+import { GiValve } from "react-icons/gi";
 
-interface MarkerData {
-    id: number;
-    position: LatLngExpression;
+interface MapEventsProps {
+    onAddNode: (latlng: L.LatLng) => void;
+    linkingId: number | null;
+    setLinkingId: (id: number | null) => void;
+    setStatus: (msg: string) => void;
 }
-
-interface EdgeData {
-    id: number;
-    fromId: number;
-    toId: number;
-}
-
-const defaultIcon = L.icon({
-    iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-    iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-    shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41],
-});
 
 const MapEvents = ({
-    onAddMarker,
+    onAddNode,
     linkingId,
     setLinkingId,
     setStatus
-}: {
-    onAddMarker: (latlng: L.LatLng) => void,
-    linkingId: number | null,
-    setLinkingId: (id: number | null) => void,
-    setStatus: (msg: string) => void
-}) => {
+}: MapEventsProps) => {
     useMapEvents({
         click(e) {
             if (linkingId !== null) {
@@ -43,191 +33,178 @@ const MapEvents = ({
                 setStatus("Link cancelled. Click map to add marker.");
             } else {
                 // Normal mode: Add marker
-                onAddMarker(e.latlng);
-                setStatus(`Added marker at: ${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`);
+                onAddNode(e.latlng);
             }
         },
     });
     return null;
 };
 
-const MarkerList = ({
-    markers,
+interface WaterMapProps {
+    nodes: Node[];
+    edges: Edge[];
+    isLoading: boolean;
+    error: string | null;
+    onNodeCreated: (node: Node) => void;
+    onNodeDeleted: (node: Node) => void;
+    onNodeUpdated: (node: Node) => void;
+    onEdgeCreated: (edge: Edge) => void;
+    onEdgeDeleted: (edgeId: number) => void;
+}
+
+export const WaterMap: React.FC<WaterMapProps> = ({
+    nodes,
     edges,
-    onRemoveMarker,
-    linkingId,
-    setLinkingId,
-    setEdges,
-    setStatus
-}: {
-    markers: MarkerData[],
-    edges: EdgeData[],
-    onRemoveMarker: (id: number) => void,
-    linkingId: number | null,
-    setLinkingId: (id: number | null) => void,
-    setEdges: (edges: EdgeData[]) => void,
-    setStatus: (msg: string) => void
+    isLoading,
+    error,
+    onNodeCreated,
+    onNodeDeleted,
+    onNodeUpdated,
+    onEdgeCreated,
+    onEdgeDeleted
 }) => {
-    const linkingIdRef = useRef(linkingId);
-
-    useEffect(() => {
-        linkingIdRef.current = linkingId;
-    }, [linkingId]);
-
-    const handleCompleteLink = (targetId: number) => {
-        const currentLinkingId = linkingIdRef.current;
-
-        if (currentLinkingId === null) return;
-        if (currentLinkingId === targetId) return;
-
-        // Check if edge already exists
-        const exists = edges.some(e =>
-            (e.fromId === currentLinkingId && e.toId === targetId) ||
-            (e.fromId === targetId && e.toId === currentLinkingId)
-        );
-
-        if (!exists) {
-            const newEdge: EdgeData = { id: Date.now(), fromId: currentLinkingId, toId: targetId };
-            setEdges([...edges, newEdge]);
-            setStatus("Connected! Edge created.");
-        } else {
-            setStatus("Connection already exists.");
-        }
-
-        setLinkingId(null); // Exit linking mode
-    };
-    return (
-        <>
-            {edges.map((edge) => {
-                const from = markers.find(m => m.id === edge.fromId);
-                const to = markers.find(m => m.id === edge.toId);
-                if (!from || !to) return null;
-
-                return (
-                    <Polyline
-                        key={`edge-${edge.id}`}
-                        positions={[from.position, to.position]}
-                        pathOptions={{ color: 'blue', weight: 4, opacity: 0.6 }}
-                    />
-                );
-            })}
-
-            {markers.map((marker) => (
-                <Marker
-                    key={`marker-${marker.id}`}
-                    position={marker.position}
-                    draggable={true}
-                    opacity={linkingId === marker.id ? 0.5 : 1} // Visual feedback for start node
-                    eventHandlers={{
-                        moveend(e) {
-                            const { lat, lng } = e.target.getLatLng();
-                            setStatus(`Moved marker to: ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
-                        },
-                        click: (e) => {
-                            if (linkingId !== null && linkingId !== marker.id) {
-                                // If in linking mode and clicked a DIFFERENT marker, complete the link
-                                e.originalEvent.stopPropagation();
-                                e.target.closePopup(); // Don't open popup
-                                handleCompleteLink(marker.id);
-                            } else {
-                                setStatus(`Selected Marker ID: ${marker.id}`);
-                            }
-                        }
-                    }}
-                >
-                    {/* Only show popup if NOT linking */}
-                    {linkingId === null && (
-                        <Popup>
-                            <div className="flex flex-col gap-2">
-                                <span className="font-bold text-sm">ID: {marker.id}</span>
-                                <div className="flex gap-2">
-                                    <button
-                                        className="bg-blue-600 text-white px-2 py-1 rounded text-xs hover:bg-blue-700"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setLinkingId(marker.id);
-                                            setStatus("Select another marker to connect.");
-                                        }}
-                                    >
-                                        Connect 🔗
-                                    </button>
-                                    <button
-                                        className="bg-red-500 text-white px-2 py-1 rounded text-xs hover:bg-red-600"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            onRemoveMarker(marker.id);
-                                            setStatus("Marker deleted 🗑️");
-                                        }}
-                                    >
-                                        Delete 🗑️
-                                    </button>
-                                </div>
-                            </div>
-                        </Popup>
-                    )}
-                </Marker>
-            ))}
-        </>
-    );
-};
-
-export const WaterMap = () => {
     const center: LatLngExpression = [21.0278, 105.8342]; // Hanoi
 
-    const [markers, setMarkers] = useState<MarkerData[]>([]);
-    const [edges, setEdges] = useState<EdgeData[]>([]);
     const [linkingId, setLinkingId] = useState<number | null>(null);
-    const [statusText, setStatusText] = useState("Click on the map to add a marker.");
+    const [statusText, setStatusText] = useState("Click on the map to add a node.");
 
-    const handleAddMarker = (latlng: L.LatLng) => {
-        const newMarker: MarkerData = {
-            id: Date.now(),
-            position: [latlng.lat, latlng.lng],
-        };
-        setMarkers((prev) => [...prev, newMarker]);
+    const handleNodeCreated = async (latlng: L.LatLng) => {
+        try {
+            const newNode = await createNode(latlng.lat, latlng.lng, NodeType.METER);
+            onNodeCreated(newNode);
+            setStatusText(`Node created at: ${latlng.lat.toFixed(4)}, ${latlng.lng.toFixed(4)} (${NodeType.METER.toString()})`);
+        } catch (error) {
+            setStatusText(`Error creating node: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        }
     };
 
-    const handleRemoveMarker = (id: number) => {
-        setMarkers((prev) => prev.filter((m) => m.id !== id));
-        setEdges((prev) => prev.filter(e => e.fromId !== id && e.toId !== id));
+    const handleNodeDeleted = async (node: Node) => {
+        try {
+            await deleteNode(node.id);
+            onNodeDeleted(node);
+            setStatusText(`Node ${node.id} deleted`);
+        } catch (error) {
+            setStatusText(`Error deleting node: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        }
     };
+
+    const handleNodeMoved = async (node: Node, newLat: number, newLng: number) => {
+        try {
+            const updatedNode = await updateNode(node.id, newLat, newLng, node.type);
+            onNodeUpdated(updatedNode);
+        } catch (error) {
+            setStatusText(`Error updating node: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        }
+    };
+
+    const handleNodeTypeChanged = async (node: Node, newType: NodeType) => {
+        try {
+            const updatedNode = await updateNode(node.id, node.latitude, node.longitude, newType);
+            onNodeUpdated(updatedNode);
+            setStatusText(`Node ${node.id} type changed to ${newType}`);
+        } catch (error) {
+            setStatusText(`Error changing node type: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        }
+    };
+
+    const handleEdgeCreated = async (nodeFromId: number, nodeToId: number) => {
+        try {
+            const newEdge = await createEdge(nodeFromId, nodeToId, EdgeType.PIPE);
+            onEdgeCreated(newEdge);
+            setStatusText(`Edge created between nodes ${nodeFromId} and ${nodeToId}`);
+        } catch (error) {
+            setStatusText(`Error creating edge: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        }
+    };
+
+    const handleEdgeDeleted = async (edgeId: number) => {
+        try {
+            await deleteEdge(edgeId);
+            onEdgeDeleted(edgeId);
+            setStatusText(`Edge ${edgeId} deleted`);
+        } catch (error) {
+            setStatusText(`Error deleting edge: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        }
+    };
+
+    if (isLoading) {
+        return (
+            <div className="absolute inset-0 flex items-center justify-center">
+                <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500"></div>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="flex flex-col items-center justify-center py-10 text-red-500">
+                <p className="text-lg font-medium">Error loading map data:</p>
+                <p className="text-sm text-gray-500 mt-1">{error}</p>
+            </div>
+        );
+    }
 
     return (
         <div className="absolute inset-0">
+            {/* Map Status Panel */}
             <div
-                className="absolute bottom-8 left-8 bg-white/90 p-4 rounded-lg shadow-lg z-[1000] max-w-sm pointer-events-none"
+                className="absolute bottom-8 left-15 bg-white/90 p-4 rounded-lg shadow-lg z-[1000] max-w-sm pointer-events-none"
                 style={{ backdropFilter: 'blur(4px)' }}
             >
                 <h3 className="font-bold text-gray-800 mb-1 text-sm uppercase tracking-wide">Map Status</h3>
                 <p className="text-sm text-gray-700 font-medium">{statusText}</p>
             </div>
 
+            {/* Legend Panel */}
+            <div
+                className="absolute bottom-8 right-8 bg-white/90 p-4 rounded-lg shadow-lg z-[1000] pointer-events-none"
+                style={{ backdropFilter: 'blur(4px)' }}
+            >
+                <h3 className="font-bold text-gray-800 mb-2 text-sm uppercase tracking-wide">Node Types</h3>
+                <div className="flex flex-col gap-2 text-xs">
+                    <div className="flex items-center gap-2">
+                        <IoIosSpeedometer style={{ color: '#455A64', fontSize: '20px' }} />
+                        <span className="text-gray-700 font-medium">METER</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <GiValve style={{ color: '#1E88E5', fontSize: '20px' }} />   
+                        <span className="text-gray-700 font-medium">VALVE</span>
+                    </div>
+                </div>
+            </div> 
+
             <MapContainer
                 center={center}
                 zoom={13}
-
+                className="h-full w-full"
+                zoomControl={false}
             >
+                <ZoomControl position="bottomleft" />
                 <TileLayer
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />
 
                 <MapEvents
-                    onAddMarker={handleAddMarker}
+                    onAddNode={handleNodeCreated}
                     linkingId={linkingId}
                     setLinkingId={setLinkingId}
                     setStatus={setStatusText}
                 />
+                
                 <MarkerList
-                    markers={markers}
+                    nodes={nodes}
                     edges={edges}
-                    onRemoveMarker={handleRemoveMarker}
+                    onNodeDeleted={handleNodeDeleted}
+                    onNodeMoved={handleNodeMoved}
+                    onNodeTypeChanged={handleNodeTypeChanged}
+                    onEdgeDeleted={handleEdgeDeleted}
                     linkingId={linkingId}
                     setLinkingId={setLinkingId}
-                    setEdges={setEdges}
+                    onEdgeCreated={handleEdgeCreated}
                     setStatus={setStatusText}
                 />
             </MapContainer>
         </div>
-    )
+    );
 }

@@ -2,7 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 import { Login } from "./pages/login";
 import { Index } from "./pages";
 import { App } from "./app";
-import { Test } from "./pages/test";
+import { ResetPassword } from "./pages/reset-password";
 
 export const router = createBrowserRouter([
     {
@@ -10,9 +10,8 @@ export const router = createBrowserRouter([
         element: <App />,
         children: [
             { path: "", element: <Index /> },
-            { path: "login", element: <Login /> }
-           
+            { path: "login", element: <Login /> },
         ]
     },
-    { path: "/test", element: <Test />}
+    { path: "reset-password", element: <ResetPassword /> },
 ]);
