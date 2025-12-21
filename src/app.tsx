@@ -4,6 +4,15 @@ import { useEffect } from "react";
 import { env } from "./libs";
 import axios from "axios";
 
+interface BackendResponse {
+  statusCode: number;
+  message: string;
+  data: {
+    accessToken: string;
+    user: any;
+  };
+}
+
 
 export const App = () => {
 
@@ -31,31 +40,25 @@ export const App = () => {
             axios.get<{ accessToken: string }>(
               `${env.be.url}/api/v1/auth/refresh`,
               {
-                withCredentials: true    
+                withCredentials: true
               }
             ) as Promise<{ data: { accessToken: string } }>,
-            new Promise((_, reject) => 
+            new Promise((_, reject) =>
               setTimeout(() => reject(new Error("Request timeout!")), 10000)
             ),
           ]);
 
-          console.log("DEBUG: Full Axios Response", response);
+          const apiResponse = response as { data: BackendResponse };
 
-          // 'response' is inferred as 'unknown' by TypeScript, so we need to assert its type:
           if (
-            typeof response === "object" &&
-            response !== null &&
-            "data" in response &&
-            typeof (response as any).data === "object"
+            apiResponse.data &&
+            apiResponse.data.data &&
+            apiResponse.data.data.accessToken
           ) {
-            const apiResponse = response as { data: { accessToken?: string } };
-
-            if (apiResponse.data?.accessToken) {
-              console.log("Refresh successful, extracted new token.");
-              return apiResponse.data.accessToken; 
-            }
+            console.log("Refresh successful, extracted new token.");
+            return apiResponse.data.data.accessToken;
           }
-          
+
           return null;
         } catch (error) {
           console.error(
@@ -75,25 +78,21 @@ export const App = () => {
               headers: { Authorization: `Bearer ${token}` },
               withCredentials: true,
             }),
-            new Promise((_, reject) => 
+            new Promise((_, reject) =>
               setTimeout(() => reject(new Error("Request timeout!")), 10000)
             ),
           ]);
-          
-          if (
-            typeof response === "object" &&
-            response !== null &&
-            "data" in response &&
-            typeof (response as any).data === "object"
-          ) {
-            const responseBody = response as {  
-              data: { isAuthenticated: boolean; user: any };
-            };
 
-            if (responseBody.data?.isAuthenticated && responseBody.data?.user) {
-              return responseBody.data.user;
-            }
+          const apiResponse = response as { data: BackendResponse };
+
+          if (
+            apiResponse.data &&
+            apiResponse.data.data &&
+            apiResponse.data.data.user
+          ) { 
+            return apiResponse.data.data.user;
           }
+
           return null;
         } catch (error) {
           console.error(
@@ -143,7 +142,7 @@ export const App = () => {
     return () => {
       isMounted = false;
     }
-  },[isLoading, setAccessToken, setUser, clearAuth, setLoading]);
+  }, [isLoading, setAccessToken, setUser, clearAuth, setLoading]);
 
   if (isLoading) {
     return (
@@ -154,7 +153,7 @@ export const App = () => {
   }
 
   if (!isAuthenticated) {
-    if (location.pathname !== '/login' ) {
+    if (location.pathname !== '/login') {
       console.log("App: Not authenticated. Redirecting to login (direct axios flow).");
       return <Navigate to="/login" state={{ from: location }} replace={true} />;
     }
