@@ -7,7 +7,7 @@ import type { Edge } from "../types/edge";
 import { createNode, deleteNode, updateNode } from "../services/node";
 import { NodeType } from "../enums/node-type";
 import { EdgeType } from "../enums/edge-type";
-import { createEdge, deleteEdge } from "../services/edge";
+import { createEdge, deleteEdge, updateEdge } from "../services/edge";
 import { MarkerList } from "./marker-list";
 import { IoIosSpeedometer } from "react-icons/io";
 import { GiValve } from "react-icons/gi";
@@ -49,6 +49,7 @@ interface WaterMapProps {
     onNodeDeleted: (node: Node) => void;
     onNodeUpdated: (node: Node) => void;
     onEdgeCreated: (edge: Edge) => void;
+    onEdgeUpdated: (edge: Edge) => void;
     onEdgeDeleted: (edgeId: number) => void;
 }
 
@@ -61,6 +62,7 @@ export const WaterMap: React.FC<WaterMapProps> = ({
     onNodeDeleted,
     onNodeUpdated,
     onEdgeCreated,
+    onEdgeUpdated,
     onEdgeDeleted
 }) => {
     const center: LatLngExpression = [21.0278, 105.8342]; // Hanoi
@@ -107,9 +109,19 @@ export const WaterMap: React.FC<WaterMapProps> = ({
         }
     };
 
+    const handleEdgeTypeChanged = async (edge: Edge, newType: EdgeType) => {
+        try {
+            const updatedEdge = await updateEdge(edge.id, edge.nodeFromId, edge.nodeToId, newType);
+            onEdgeUpdated(updatedEdge);
+            setStatusText(`Edge ${edge.id} type changed to ${newType}`);
+        } catch (error) {
+            setStatusText(`Error changing edge type: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        }
+    };
+
     const handleEdgeCreated = async (nodeFromId: number, nodeToId: number) => {
         try {
-            const newEdge = await createEdge(nodeFromId, nodeToId, EdgeType.PIPE);
+            const newEdge = await createEdge(nodeFromId, nodeToId, EdgeType.GOOD);
             onEdgeCreated(newEdge);
             setStatusText(`Edge created between nodes ${nodeFromId} and ${nodeToId}`);
         } catch (error) {
@@ -198,10 +210,11 @@ export const WaterMap: React.FC<WaterMapProps> = ({
                     onNodeDeleted={handleNodeDeleted}
                     onNodeMoved={handleNodeMoved}
                     onNodeTypeChanged={handleNodeTypeChanged}
+                    onEdgeCreated={handleEdgeCreated}
+                    onEdgeTypeChanged={handleEdgeTypeChanged}
                     onEdgeDeleted={handleEdgeDeleted}
                     linkingId={linkingId}
                     setLinkingId={setLinkingId}
-                    onEdgeCreated={handleEdgeCreated}
                     setStatus={setStatusText}
                 />
             </MapContainer>

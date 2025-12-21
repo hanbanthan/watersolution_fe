@@ -4,7 +4,7 @@ export interface Edge {
     id: number;
     nodeFromId: number;
     nodeToId: number;
-    type: EdgeType.PIPE;
+    type: EdgeType.GOOD;
     createdAt: string;
     updatedAt: string;
     createdBy: string | null;

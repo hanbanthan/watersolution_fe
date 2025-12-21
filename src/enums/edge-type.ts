@@ -1,3 +1,4 @@
 export enum EdgeType {
-    PIPE = "PIPE",
+    GOOD = "GOOD",
+    MAINTENANCE = "MAINTENANCE",
 }

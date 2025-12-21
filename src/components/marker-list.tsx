@@ -1,31 +1,32 @@
 import { useEffect, useRef } from "react";
 import { GiValve } from "react-icons/gi";
 import { Marker, Polyline, Popup } from "react-leaflet";
-import { NodeType } from "../enums/node-type";  
+import { NodeType } from "../enums/node-type";
 import { formatDate } from "../utils/format";
 import { renderToString } from "react-dom/server";
 import type { Edge } from "../types/edge";
 import type { Node } from "../types/node";
 import { IoIosSpeedometer } from "react-icons/io";
 import L from "leaflet";
+import { EdgeType } from "../enums/edge-type";
 // Create custom div icon using React Icons
 const createReactIcon = (IconComponent: any, color: string, size: number = 32) => {
     const iconHtml = renderToString(
-        <div style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
+        <div style={{
+            display: 'flex',
+            alignItems: 'center',
             justifyContent: 'center',
             width: `${size}px`,
             height: `${size}px`
         }}>
-            <IconComponent style={{ 
-                color, 
+            <IconComponent style={{
+                color,
                 fontSize: `${size}px`,
                 filter: 'drop-shadow(0px 2px 4px rgba(0,0,0,0.3))'
             }} />
         </div>
     );
-    
+
     return L.divIcon({
         html: iconHtml,
         className: 'custom-react-icon',
@@ -38,12 +39,14 @@ const createReactIcon = (IconComponent: any, color: string, size: number = 32) =
 // Icon configuration for each node type using React Icons
 const nodeIcons = {
     [NodeType.VALVE]: {
-        active: createReactIcon(GiValve , '#1E88E5', 36), // water blue
+        active: createReactIcon(GiValve, '#1E88E5', 36), // water blue
     },
     [NodeType.METER]: {
         active: createReactIcon(IoIosSpeedometer, '#455A64', 36), // blue-grey
     },
 };
+
+
 
 // Helper function to get the appropriate icon for a node
 const getNodeIcon = (node: Node) => {
@@ -57,6 +60,7 @@ export interface MarkerListProps {
     onNodeDeleted: (node: Node) => void;
     onNodeMoved: (node: Node, newLat: number, newLng: number) => void;
     onNodeTypeChanged: (node: Node, newType: NodeType) => void;
+    onEdgeTypeChanged: (edge: Edge, newType: EdgeType) => void;
     onEdgeDeleted: (edgeId: number) => void;
     linkingId: number | null;
     setLinkingId: (id: number | null) => void;
@@ -69,11 +73,12 @@ export const MarkerList = ({
     edges,
     onNodeDeleted,
     onNodeMoved,
+    onNodeTypeChanged,
+    onEdgeCreated,
+    onEdgeTypeChanged,
     onEdgeDeleted,
     linkingId,
     setLinkingId,
-    onEdgeCreated,
-    onNodeTypeChanged,
     setStatus
 }: MarkerListProps) => {
     const linkingIdRef = useRef(linkingId);
@@ -122,7 +127,7 @@ export const MarkerList = ({
                             [toNode.latitude, toNode.longitude]
                         ]}
                         pathOptions={{
-                            color: 'blue',
+                            color: edge.type === EdgeType.GOOD ? 'blue' : 'red',
                             weight: 4,
                             opacity: 0.6
                         }}
@@ -142,12 +147,31 @@ export const MarkerList = ({
                         <Popup>
                             <div className="flex flex-col gap-2">
                                 <span className="font-bold text-sm">Edge ID: {edge.id}</span>
-                                <span className="text-xs text-gray-600">Type: {edge.type}</span>
+                                {/* Edge Type Dropdown */}
+                                <div className="flex flex-col gap-1">
+                                    <label className="text-xs text-gray-600 font-semibold">Type:</label>
+                                    <select
+                                        className="text-xs px-2 py-1 border rounded"
+                                        value={edge.type}
+                                        onChange={(e) => {
+                                            e.stopPropagation();
+                                            const newType = e.target.value as EdgeType;
+                                            onEdgeTypeChanged(edge, newType);
+                                            setStatus(`Edge ${edge.id} type changed to ${newType}`);
+                                        }}
+                                    >
+                                        <option value={EdgeType.GOOD}>{EdgeType.GOOD}</option>
+                                        <option value={EdgeType.MAINTENANCE}>{EdgeType.MAINTENANCE}</option>
+                                    </select>
+                                </div>
+                        
                                 <span className="text-xs text-gray-500">
                                     From: Node {edge.nodeFromId} → To: Node {edge.nodeToId}
                                 </span>
                                 <span className="text-xs text-gray-500">Created at: {edge.createdAt}</span>
                                 <span className="text-xs text-gray-500">Created by: {edge.createdBy}</span>
+                                <span className="text-xs text-gray-500">Updated at: {edge.updatedAt ? formatDate(edge.updatedAt) : 'N/A'}</span>
+                                <span className="text-xs text-gray-500">Updated by: {edge.updatedBy ? edge.updatedBy : 'N/A'}</span>
                                 <button
                                     className="bg-red-500 text-white px-2 py-1 rounded text-xs hover:bg-red-600"
                                     onClick={(e) => {

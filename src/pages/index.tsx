@@ -95,6 +95,12 @@ export const Index = () => {
         setEdges(prevEdges => [...prevEdges, edge]);
     };
 
+    const handleEdgeUpdated = (updatedEdge: Edge) => {
+        setEdges(prevEdges => 
+            prevEdges.map(e => e.id === updatedEdge.id ? updatedEdge : e)
+        );
+    };
+
     const handleEdgeDeleted = (edgeId: number) => {
         setEdges(prevEdges => prevEdges.filter(e => e.id !== edgeId));
     };
@@ -116,6 +122,7 @@ export const Index = () => {
                 onNodeUpdated={handleNodeUpdated}
                 onEdgeCreated={handleEdgeCreated}
                 onEdgeDeleted={handleEdgeDeleted}
+                onEdgeUpdated={handleEdgeUpdated}
             />
         </div>
     );
