@@ -39,6 +39,8 @@ export const App = () => {
             ),
           ]);
 
+          console.log("DEBUG: Full Axios Response", response);
+
           // 'response' is inferred as 'unknown' by TypeScript, so we need to assert its type:
           if (
             typeof response === "object" &&
