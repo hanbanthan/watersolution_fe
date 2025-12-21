@@ -83,13 +83,21 @@ export const App = () => {
             ),
           ]);
 
-          const apiResponse = response as { data: BackendResponse };
+          const apiResponse = response as {
+            data: {
+              data: {
+                isAuthenticated: boolean;
+                user: any;
+              };
+            };
+          };
 
           if (
             apiResponse.data &&
             apiResponse.data.data &&
+            apiResponse.data.data.isAuthenticated &&
             apiResponse.data.data.user
-          ) { 
+          ) {
             return apiResponse.data.data.user;
           }
 
