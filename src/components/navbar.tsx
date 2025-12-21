@@ -10,7 +10,6 @@ interface NavbarProps {
 export const Navbar = ({
     avatar
 }: NavbarProps) => {
-    const { user, isLoading, isAuthenticated } = useAuthStore();
     const [windowWidth, setWindowWidth] = useState(window.innerWidth);
     const [open, setOpen] = useState(false);
 

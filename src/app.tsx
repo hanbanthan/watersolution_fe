@@ -78,15 +78,19 @@ export const App = () => {
             ),
           ]);
           
-          const responseBody = response.data as {
-              data: { isAuthenticated: boolean; user: any };
-          };
-
           if (
-              responseBody.data?.isAuthenticated &&
-              responseBody.data?.user
+            typeof response === "object" &&
+            response !== null &&
+            "data" in response &&
+            typeof (response as any).data === "object"
           ) {
+            const responseBody = response as {  
+              data: { isAuthenticated: boolean; user: any };
+            };
+
+            if (responseBody.data?.isAuthenticated && responseBody.data?.user) {
               return responseBody.data.user;
+            }
           }
           return null;
         } catch (error) {
