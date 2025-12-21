@@ -4,7 +4,7 @@ export interface Node {
     id: number;
     latitude: number;
     longitude: number;
-    type: NodeType;
+    type: typeof NodeType.METER ;
     createdAt: string;
     updatedAt: string;
     createdBy: string | null;

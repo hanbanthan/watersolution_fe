@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { useAuthStore } from "../stores/auth-store"
 import { useEffect, useRef, useState } from "react";
 import { UserPanel } from "./user-panel";
 

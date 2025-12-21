@@ -10,11 +10,9 @@ export const UserPanel = () => {
     const { clearAuth } = useAuthStore();
     const navigate = useNavigate();
     const [isLogout, setIsLogout] = useState(false);
-    const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState("");
 
     const handleLogout = async () => {
-        setIsSaving(true);
 
         try {
             await logout();
@@ -32,7 +30,6 @@ export const UserPanel = () => {
                     await new Promise((resolve) => setTimeout(resolve, 1000));
                     setError("");
                 } else {
-                    setIsSaving(false);
                     setIsLogout(true);
                     await new Promise((resolve) => setTimeout(resolve, 1000));
                     clearAuth();
@@ -40,8 +37,6 @@ export const UserPanel = () => {
                     return;
                 }
             }
-        } finally {
-            setIsSaving(false);
         }
     };
 
