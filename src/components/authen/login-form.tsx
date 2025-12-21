@@ -44,7 +44,7 @@ export const LoginForm = ({
             const loginWithTimeout = Promise.race([
                 login(username, password),
                 new Promise((_, reject) => 
-                    setTimeout(() => reject(new Error("Request timeout!")), 5000)
+                    setTimeout(() => reject(new Error("Request timeout!")), 60000)
                 ),
             ]);
             await loginWithTimeout;
