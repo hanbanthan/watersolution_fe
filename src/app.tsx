@@ -39,15 +39,19 @@ export const App = () => {
             ),
           ]);
 
-          console.log(response);
+          // 'response' is inferred as 'unknown' by TypeScript, so we need to assert its type:
+          if (
+            typeof response === "object" &&
+            response !== null &&
+            "data" in response &&
+            typeof (response as any).data === "object"
+          ) {
+            const apiResponse = response as { data: { accessToken?: string } };
 
-          const apiResponse = response.data as {
-            data: { accessToken: string };
-          };
-
-          if (apiResponse.data?.accessToken) {
+            if (apiResponse.data?.accessToken) {
               console.log("Refresh successful, extracted new token.");
               return apiResponse.data.accessToken; 
+            }
           }
           
           return null;
