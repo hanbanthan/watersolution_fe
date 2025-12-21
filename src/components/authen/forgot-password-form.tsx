@@ -37,7 +37,7 @@ export const ForgotPasswordForm = ({
             await Promise.race([
                 forgotPassword(emailAddress),
                 new Promise((_, reject) =>
-                    setTimeout(() => reject(new Error("Request timeout!")), 8000)
+                    setTimeout(() => reject(new Error("Request timeout!")), 10000)
                 ),
             ]);
             setMessage("A password reset link has been sent to your email.");
